@@ -13,7 +13,7 @@ class Appointment:
         self.time_zone = time_zone
 
     def __str__(self):
-        return f"{self.slot_dt.strftime('%Y-%m-%d %H:%M')} ({self.time_zone}) | {self.doctor} [{self.specialty}] -> {self.patient}"
+        return f"{self.slot_dt.strftime('%Y-%m-%d %H:%M')} [TZ: {self.time_zone}] | {self.doctor} [{self.specialty}] -> {self.patient}"
 
 
 class ScheduleService:
