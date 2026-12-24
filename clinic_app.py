@@ -27,14 +27,19 @@ class ScheduleService:
             {"name": "Др. Сәтбаев", "specialty": "Хирург"},
         ]
 
+    def has_duplicate(self, doctor: str, slot_dt: datetime) -> bool:
+        for app in self.appointments:
+            if app.doctor == doctor and app.slot_dt == slot_dt:
+                return True
+        return False
+
     def is_available(self, doctor: str, slot_dt: datetime) -> bool:
         if slot_dt.weekday() >= 5:  # Демалыс күндері (Сб, Вс)
             return False
         if slot_dt.date() in self.HOLIDAYS:  # Мереке күндері
             return False
-        for app in self.appointments:
-            if app.doctor == doctor and app.slot_dt == slot_dt:
-                return False
+        if self.has_duplicate(doctor, slot_dt):
+            return False
         return True
 
     def find_free_slots(self, doctor: str, target_date: date, hours=(9, 10, 11, 14, 15)):
@@ -50,9 +55,9 @@ class ScheduleService:
             return False, f"Демалыс күні қабылдау жоқ: {slot_dt.strftime('%Y-%m-%d')}"
         if slot_dt.date() in self.HOLIDAYS:
             return False, f"Мереке күні қабылдау жоқ: {slot_dt.strftime('%Y-%m-%d')}"
+        if self.has_duplicate(doctor, slot_dt):
+            return False, f"{doctor} дәрігерінде бұл уақыт бос емес: {slot_dt.strftime('%Y-%m-%d %H:%M')}"
         for app in self.appointments:
-            if app.doctor == doctor and app.slot_dt == slot_dt:
-                return False, f"{doctor} дәрігерінде бұл уақыт бос емес: {slot_dt.strftime('%Y-%m-%d %H:%M')}"
             if app.patient == patient and app.slot_dt == slot_dt:
                 return False, f"Қате: {patient} бұл уақытқа басқа дәрігерге жазылып қойған"
         item = Appointment(patient, doctor, specialty, slot_dt, time_zone)
