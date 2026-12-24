@@ -34,7 +34,7 @@ class ScheduleService:
         return False
 
     def is_available(self, doctor: str, slot_dt: datetime) -> bool:
-        if slot_dt.weekday() >= 5:  # Демалыс күндері (Сб, Вс)
+        if slot_dt.weekday() >= 5:  # feature/availability-rules: демалыс күндері шектелген
             return False
         if slot_dt.date() in self.HOLIDAYS:  # Мереке күндері
             return False
